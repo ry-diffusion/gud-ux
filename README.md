@@ -1,46 +1,46 @@
 # gud-ux
 
-Skill de UX para agentes de código (Claude Code e compatíveis). Ela revisa, audita e constrói interfaces com uma pergunta na frente das outras: **a pessoa chegou ao resultado certo e sabe disso?**
+A UX skill for coding agents (Claude Code and compatible). It reviews, audits and builds interfaces with one question ahead of the others: **did the person get the right outcome, and do they know it?**
 
-Junta três skills, resolve onde elas se contradizem e cobre o que nenhuma cobria. A análise completa está em [docs/pontos-cegos.md](docs/pontos-cegos.md).
+It merges three skills, settles the points where they contradict each other, and covers what none of them did. The full analysis is in [docs/blind-spots.md](docs/blind-spots.md).
 
-| Fonte | O que traz |
+| Source | What it brings |
 |---|---|
-| [ux-skill](https://github.com/shahab7e/ux-skill) | Método de auditoria, formulários, ferramentas internas, IA |
-| [ux-heuristics](https://github.com/wondelai/skills/tree/main/ux-heuristics) | Raciocínio sobre dano e evidência, WCAG 2.2, conflitos entre regras |
-| [modern-web-guidance](https://github.com/GoogleChrome/modern-web-guidance) | Como implementar com o que o navegador já oferece. Consultada na hora, não copiada |
+| [ux-skill](https://github.com/shahab7e/ux-skill) | Audit method, forms, internal tools, AI |
+| [ux-heuristics](https://github.com/wondelai/skills/tree/main/ux-heuristics) | Reasoning about harm and evidence, WCAG 2.2, conflicts between rules |
+| [modern-web-guidance](https://github.com/GoogleChrome/modern-web-guidance) | How to build it with what the browser already offers. Consulted when needed, not copied |
 
-## Instalar
+## Install
 
 ```bash
 npx skills add ry-diffusion/gud-ux
 ```
 
-Ou copie `skills/gud-ux` para `~/.claude/skills/`.
+Or copy `skills/gud-ux` to `~/.claude/skills/`.
 
-## Usar
+## Use
 
-Peça normalmente, ou chame `/gud-ux`:
+Ask normally, or call `/gud-ux`:
 
 ```text
-revisa o checkout em src/checkout e me diz o que corrigir primeiro
-audita http://localhost:3000, celular e desktop
-constrói a tela de cancelamento de assinatura
-esse banner de cookies é enganoso?
+review the checkout in src/checkout and tell me what to fix first
+audit http://localhost:3000, phone and desktop
+build the subscription cancellation screen
+is this cookie banner deceptive?
 ```
 
-## O que tem dentro
+## What is inside
 
-- `SKILL.md`: método, escala de gravidade e 16 decisões para quando duas boas regras se chocam.
-- `references/`: 13 arquivos, lidos só quando o pedido precisa. O `cases.md` traz casos reais (Nubank, Monzo, GOV.UK, Citibank, Mozilla e outros), com fonte.
-- `scripts/scan.js`: cole no console da página e receba o que dá para medir por máquina. Para testar, abra `tests/scan.html`: o título deve dizer `PASS 10`.
+- `SKILL.md`: the method, a severity scale, and 16 decisions for when two good rules collide.
+- `references/`: 13 files, read only when the request needs them. `cases.md` holds real cases (Nubank, Monzo, GOV.UK, Citibank, Mozilla and others) with sources.
+- `scripts/scan.js`: paste it into a page's console to get what a machine can measure. To test it, open `tests/scan.html`: the title should read `PASS 10`.
 
-O conteúdo da skill está em inglês; a resposta sai no idioma de quem pergunta.
+Answers come in the language of the person asking.
 
-## Funciona melhor?
+## Does it work better?
 
-Em parte. Os números, com as limitações, estão em [evals/README.md](evals/README.md).
+In part. The numbers and their limits are in [evals/README.md](evals/README.md).
 
-## Licença
+## License
 
-MIT. Mantém os avisos de copyright da ux-skill e da ux-heuristics, das quais deriva. A modern-web-guidance é Apache-2.0 e é apenas referenciada.
+MIT. It keeps the copyright notices of ux-skill and ux-heuristics, from which it derives. modern-web-guidance is Apache-2.0 and is only referenced.

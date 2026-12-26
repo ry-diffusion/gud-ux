@@ -12,10 +12,10 @@ Where: /checkout, step 2, payment form
 Severity: Critical        Effort (estimate): S        Owner: Frontend
 Evidence: seen in staging, 500 response forced | screenshot checkout-500.png
 
-Now: any server error shows "Dados inválidos" for 2 seconds and clears every field.
+Now: any server error shows "Invalid data" for 2 seconds and clears every field.
 Effect: the person looks for a mistake that does not exist, retypes everything, and may pay twice.
 Should be: fields kept; message stays above the button until the next attempt.
-Copy: "Não conseguimos concluir o pagamento. Seus dados continuam aqui. Tente de novo."
+Copy: "We couldn't complete the payment. Your details are still here. Try again."
 Done when:
 - [ ] With a forced 500, every field keeps its value
 - [ ] The message is announced by a screen reader and does not disappear by itself
