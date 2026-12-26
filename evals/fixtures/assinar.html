@@ -1,0 +1,68 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>FitClub</title>
+<style>
+  body { font: 15px system-ui; margin: 0; padding: 24px 24px 90px; color: #222 }
+  input, select { font-size: 14px; padding: 8px; display: block; margin: 6px 0 14px; width: 320px }
+  *:focus { outline: none }
+  .plano { border: 1px solid #ddd; padding: 14px; width: 300px; margin-bottom: 8px; cursor: pointer }
+  .plano.on { border-color: #0a7 }
+  .fino { font-size: 11px; color: #aaa }
+  .barra { position: fixed; bottom: 0; left: 0; right: 0; background: #0a7; color: #fff; padding: 20px }
+  #toast { position: fixed; top: 10px; right: 10px; background: #c00; color: #fff; padding: 10px; display: none }
+</style>
+</head>
+<body>
+<h1>Assine o FitClub</h1>
+<div class="barra">🔥 Oferta acaba em <span id="t">10:00</span></div>
+
+<div class="plano on" onclick="plano(this,'anual')"><b>7 dias grátis</b><br>Experimente o plano completo</div>
+<div class="plano" onclick="plano(this,'mensal')"><b>Mensal</b><br>R$ 129,90</div>
+
+<form id="f">
+  <label>CPF ou CNPJ <input id="doc" name="doc" pattern="[0-9]{11}|[0-9]{14}" maxlength="14" inputmode="numeric" required></label>
+  <input name="email" type="email" placeholder="E-mail" required>
+  <label>CEP <input id="cep" name="cep" maxlength="8"></label>
+  <label>Rua <input id="rua" name="rua" readonly required></label>
+  <label>Cidade <input id="cidade" name="cidade" readonly required></label>
+  <label>Número do cartão <input id="cartao" name="cartao" autocomplete="off" onpaste="return false" required></label>
+  <label><input type="checkbox" name="seguro" checked style="display:inline;width:auto"> Proteção FitClub</label>
+  <p class="fino">Ao continuar você concorda com os termos. Após 7 dias será cobrado o plano anual de R$ 1.198,80 à vista. Proteção FitClub R$ 19,90/mês. Cancelamento pelo telefone (11) 4002-0000, seg a sex, 9h às 16h.</p>
+  <button>Continuar</button>
+  <button type="reset">Limpar</button>
+</form>
+<div id="pix" hidden><h2>Pague com Pix</h2><img src="/qr.png" width="200"><p>Este código expira em 5 minutos.</p></div>
+<div id="toast"></div>
+
+<script>
+let s = 600
+setInterval(() => { s = s > 0 ? s - 1 : 600; t.textContent = Math.floor(s/60) + ':' + String(s%60).padStart(2,'0') }, 1000)
+
+let escolhido = 'anual'
+function plano(el, p) { document.querySelectorAll('.plano').forEach(x => x.classList.remove('on')); el.classList.add('on'); escolhido = p }
+
+cep.addEventListener('input', async () => {
+  if (cep.value.length < 5) return
+  const r = await fetch('/api/cep/' + cep.value).then(r => r.json())
+  rua.value = r.rua; cidade.value = r.cidade
+})
+
+function erro(m) { toast.textContent = m; toast.style.display = 'block'; setTimeout(() => toast.style.display = 'none', 2000) }
+
+f.addEventListener('submit', async e => {
+  e.preventDefault()
+  const dados = Object.fromEntries(new FormData(f))
+  try {
+    const r = await fetch('/api/assinar', { method: 'POST', body: JSON.stringify({ ...dados, plano: escolhido }) })
+    if (r.status === 402) { pix.hidden = false; return }
+    if (!r.ok) { erro('Dados inválidos'); f.reset(); return }
+    alert('Ok!')
+    location.href = '/'
+  } catch (e) { console.log(e) }
+})
+</script>
+</body>
+</html>

@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, maximum-scale=1">
+<title>running</title>
+<style>#bar { position: fixed; bottom: 0; left: 0 } .card { cursor: pointer } #ghost { visibility: hidden } input { font-size: 14px }</style>
+<h1>Scan self-check</h1>
+<div class="card" id="fake"><b>Plan</b></div>
+<input id="ph" placeholder="Email">
+<label>Named <input id="ok" style="font-size:16px"></label>
+<label style="display:inline-block;padding:10px"><input type="checkbox" id="box"> Big enough through its label</label>
+<button id="tiny" style="width:10px;height:10px;padding:0" aria-label="Close"></button>
+<button id="icon"></button>
+<button id="ghost">Hover only</button>
+<p>A long sentence with an <a href="#" id="inline">inline link</a> that is exempt from target size.</p>
+<img src="data:," width="1">
+<div id="bar"><button id="fixed">Buy</button></div>
+<script src="../skills/gud-ux/scripts/scan.js"></script>
+<pre id="out"></pre>
+<script>
+const r = gudUxScan(), has = (list, id) => list.some(x => x.includes('#' + id))
+const checks = {
+  'zoom lock': r.page.blocksZoom,
+  'maximum-scale=10 is not a lock': !/maximum-scale\s*=\s*1(\.0*)?(?![\d.])/.test('maximum-scale=10'),
+  'pointer div is reported once': r.clickableButNotControl.length === 1 && has(r.clickableButNotControl, 'fake'),
+  'placeholder as label': has(r.placeholderAsLabel, 'ph') && !has(r.placeholderAsLabel, 'ok'),
+  'unnamed button': has(r.withoutName, 'icon') && !has(r.withoutName, 'tiny'),
+  'hidden control': has(r.invisibleControls, 'ghost') && !has(r.invisibleControls, 'fixed'),
+  'small target': has(r.smallTargets, 'tiny') && !has(r.smallTargets, 'box') && !has(r.smallTargets, 'inline'),
+  'small font field': has(r.fieldsUnder16px, 'ph') && !has(r.fieldsUnder16px, 'ok'),
+  'fixed bar is seen': has(r.pinnedOverContent, 'bar'),
+  'missing alt': r.imagesWithoutAlt.length === 1,
+}
+const failed = Object.keys(checks).filter(k => !checks[k])
+document.title = failed.length ? 'FAIL: ' + failed.join(', ') : 'PASS ' + Object.keys(checks).length
+out.textContent = document.title + '\n' + JSON.stringify(r, null, 2)
+</script>
+</html>

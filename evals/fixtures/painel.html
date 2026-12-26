@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Atendimento</title>
+<style>
+  body { font: 13px system-ui; margin: 0; padding: 12px }
+  table { border-collapse: collapse; width: 100% }
+  td, th { padding: 4px 8px; border-bottom: 1px solid #eee; text-align: left }
+  tr .acoes { visibility: hidden } tr:hover .acoes { visibility: visible }
+  .dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block }
+  .kpis b { font-size: 28px; margin-right: 32px }
+  .col { display: inline-block; width: 220px; min-height: 120px; vertical-align: top; background: #f6f6f6; margin-right: 8px }
+  .card { background: #fff; margin: 6px; padding: 8px }
+</style>
+</head>
+<body>
+<h1>Atendimento</h1>
+<div class="kpis"><b id="abertos">47</b><b id="tma">312</b></div>
+<input id="q" aria-label="Buscar cliente" placeholder="Buscar cliente">
+<select id="filtro" aria-label="Status"><option value="">Todos<option>aberto<option>pendente<option>fechado</select>
+<button id="excluir">Excluir selecionados</button>
+<button id="exportar" disabled>Exportar</button>
+<table>
+  <thead><tr><th><input type="checkbox" id="todos" aria-label="Selecionar todos"></th><th>Cliente</th><th>Status</th><th>Abertura</th><th>Valor</th><th></th></tr></thead>
+  <tbody id="tb"></tbody>
+</table>
+
+<h2>Funil</h2>
+<div id="funil"></div>
+
+<section id="ticket" hidden>
+  <h2 id="tnome"></h2>
+  <p id="resumo"></p>
+  <textarea id="resposta" rows="6" cols="60" aria-label="Resposta"></textarea><br>
+  <button id="ia">Responder com IA</button>
+  <button id="salvar">Salvar</button>
+</section>
+
+<script>
+Notification.requestPermission()
+const cores = { aberto: '#d33', pendente: '#e90', fechado: '#2a2' }
+let linhas = [], atual
+
+async function carregar() {
+  const r = await fetch('/api/tickets?q=' + q.value + '&status=' + filtro.value)
+  if (r.status === 401) { location.href = '/login'; return }
+  linhas = await r.json()
+  desenhar()
+}
+function desenhar() {
+  tb.innerHTML = linhas.length ? '' : '<tr><td colspan="6">Nada aqui.</td></tr>'
+  for (const l of linhas) {
+    const tr = document.createElement('tr')
+    tr.innerHTML = '<td><input type="checkbox" value="' + l.id + '"></td><td>' + l.cliente + '</td><td><span class="dot" style="background:' + cores[l.status] + '"></span></td><td>' + new Date(l.abertura).toLocaleDateString('en-US') + '</td><td>' + l.valor.toFixed(2) + '</td><td class="acoes"><a href="#" onclick="abrir(' + l.id + ')">abrir</a> <a href="#" onclick="fechar(' + l.id + ')">fechar</a></td>'
+    tb.append(tr)
+  }
+  funil.innerHTML = ['aberto','pendente','fechado'].map(s => '<div class="col" ondragover="event.preventDefault()" ondrop="mover(event,\'' + s + '\')">' + s + linhas.filter(l => l.status === s).map(l => '<div class="card" draggable="true" ondragstart="event.dataTransfer.setData(\'id\',' + l.id + ')">' + l.cliente + '</div>').join('') + '</div>').join('')
+}
+q.addEventListener('input', carregar)
+filtro.addEventListener('change', carregar)
+setInterval(carregar, 5000)
+
+function mudar(id, status) {
+  linhas.find(l => l.id == id).status = status
+  desenhar()
+  fetch('/api/tickets/' + id, { method: 'PATCH', body: JSON.stringify({ status }) })
+}
+function mover(e, s) { mudar(e.dataTransfer.getData('id'), s) }
+function fechar(id) { mudar(id, 'fechado') }
+
+async function abrir(id) {
+  atual = await fetch('/api/tickets/' + id).then(r => r.json())
+  ticket.hidden = false
+  tnome.textContent = atual.cliente
+  resumo.textContent = await fetch('/api/ia/resumo/' + id).then(r => r.text())
+  resposta.value = atual.rascunho || ''
+}
+ia.onclick = async () => {
+  const texto = await fetch('/api/ia/resposta/' + atual.id).then(r => r.text())
+  await fetch('/api/tickets/' + atual.id + '/enviar', { method: 'POST', body: texto })
+}
+salvar.onclick = async () => {
+  await fetch('/api/tickets/' + atual.id, { method: 'PUT', body: JSON.stringify({ ...atual, rascunho: resposta.value }) })
+  q.value = ''; filtro.value = ''
+  carregar()
+}
+todos.onchange = () => tb.querySelectorAll('input').forEach(c => c.checked = todos.checked)
+excluir.onclick = async () => {
+  if (!confirm('Tem certeza?')) return
+  for (const c of tb.querySelectorAll('input:checked')) await fetch('/api/tickets/' + c.value, { method: 'DELETE' })
+  carregar()
+}
+carregar()
+</script>
+</body>
+</html>
